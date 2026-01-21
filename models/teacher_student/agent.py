@@ -1,5 +1,6 @@
 # models/teacher_student/agent.py
 
+import json
 import random
 from collections import defaultdict
 from typing import Dict, List, Optional, Tuple
@@ -108,6 +109,30 @@ class StudentPolicy:
         row, col = rng.choice(candidates)
         return ("reveal", row, col)
 
+    def save(self, path: str) -> None:
+        payload = {
+            "action_counts": [
+                {
+                    "feature": list(feature),
+                    "counts": counts,
+                }
+                for feature, counts in self.action_counts.items()
+            ]
+        }
+        with open(path, "w", encoding="utf-8") as file:
+            json.dump(payload, file, indent=2)
+
+    def load(self, path: str) -> None:
+        with open(path, "r", encoding="utf-8") as file:
+            payload = json.load(file)
+
+        self.action_counts.clear()
+        for entry in payload.get("action_counts", []):
+            feature = tuple(entry["feature"])
+            counts = entry.get("counts", {})
+            for action, count in counts.items():
+                self.action_counts[feature][action] = int(count)
+
     @staticmethod
     def _candidate_cells(board: List[List[object]]) -> List[Tuple[int, int]]:
         candidates = []
@@ -173,3 +198,9 @@ class TeacherStudentAgent(BaseAgent):
             state = transition.get("state")
             if action and state:
                 self.student.update(state["board"], action)
+
+    def save(self, path: str):
+        self.student.save(path)
+
+    def load(self, path: str):
+        self.student.load(path)
