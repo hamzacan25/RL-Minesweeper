@@ -42,11 +42,11 @@ def get_state():
     return jsonify(game.get_state())
 
 from models.random_agent.agent import RandomAgent
-# Future: from models.your_agent.agent import YourAgent
+from models.teacher_student.agent import TeacherStudentAgent
 
 AGENT_REGISTRY = {
     "random": RandomAgent,
-    # "your_agent_name": YourAgent,
+    "teacher_student": TeacherStudentAgent,
 }
 @api_blueprint.route("/play_agent", methods=["POST"])
 def play_agent():

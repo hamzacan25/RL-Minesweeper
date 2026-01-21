@@ -105,6 +105,27 @@ Optionally, submit to a leaderboard.
 
 ---
 
+## 🧑‍🏫 Teacher/Student Agent
+
+The `TeacherStudentAgent` uses a heuristic teacher to provide confident actions and a
+lightweight student policy that tracks those choices. You can train it via self-play
+and save the learned preferences:
+
+```bash
+python -m models.teacher_student.train --episodes 500 --save models/teacher_student/policy.json
+```
+
+To reuse a saved policy in code, instantiate the agent and call `load` with the path:
+
+```python
+from models.teacher_student.agent import TeacherStudentAgent
+
+agent = TeacherStudentAgent()
+agent.load("models/teacher_student/policy.json")
+```
+
+---
+
 ## 📞 Questions or Ideas?
 Open an issue or start a discussion! Let's build something cool together.
 
